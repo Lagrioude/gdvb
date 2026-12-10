@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GDVB Aveyron : écoles 2026 et 2027</title>
+<meta name="claude:search" content="Carte interactive des écoles de l'Aveyron inscrites au Grand Défi Vivez Bougez en 2026 et en 2027. On choisit l'édition à afficher, on survole une école pour voir son nom, sa commune et son code UAI, et une liste classe les écoles réinscrites, nouvelles ou pas encore réinscrites. Carte des communes en aplat clair avec des points colorés.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claire, institutionnelle, un peu sportive (école, défi)
+   IDEA: la carte de suivi épinglée au mur du conseiller pédagogique
+   PICTURE: l'Aveyron découpé en communes, les écoles en pastilles
+   COLOUR+TYPE: blanc, encre ardoise, vert GDVB, orange « nouveau », bleu 2026 ; Nunito + Inter
+   LAYOUT: titre et chiffres, puis carte large avec liste à droite (dessous sur mobile) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101a1f);--ink:light-dark(#16232b,#e6eef2);--mut:light-dark(#5b6b74,#9fb1ba);--com:light-dark(#eef3f1,#1b2a31);--edge:light-dark(#fff,#101a1f);--hit:light-dark(#dcebc4,#2c4220);--both:#5a9a10;--new:#e8611a;--old:#2f6fb2;--line:light-dark(#dde5e8,#2a3a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Nunito,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between;padding-bottom:12px}
+h1{font-size:clamp(28px,4vw,42px);font-weight:800;max-width:22ch}
+.sub{color:var(--mut);margin:.5em 0 0;font-size:15px}
+.kpi{display:flex;flex-wrap:wrap;gap:22px}
+.kpi div{border-top:4px solid var(--c);padding-top:6px}
+.kpi b{display:block;font:800 34px/1 Nunito,sans-serif}.kpi span{font-size:13px;color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin-top:6px}
+.seg button{font:600 15px Inter,sans-serif;border:0;background:none;color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.lst button:focus-visible{outline:3px solid var(--new);outline-offset:2px}
+</style>
+<header class="band top">
+ <div><h1>GDVB en Aveyron<h1>GDVB en Aveyron&nbsp;: les écoles inscrites en 2026 et 2027</h1>nbsp;: les écoles inscrites en 2026 et 2027</h1>
+ <p class="sub">Inscriptions relevées sur gdvb.fr le 10/12/2026 · édition 2027 encore ouverte (22 février – 4 avril 2027)</p>
+ <div class="seg" role="group" aria-label="Édition affichée"><button id="b26">2026</button><button id="b27">2027</button><button id="bAll">Les deux</button></div></div>
+ <div class="kpi">
+  <div style="--c:var(--old)"><b>59</b><span>écoles en 2026</span></div>
+  <div style="--c:var(--both)"><b>20</b><span>déjà réinscrites</span></div>
+  <div style="--c:var(--new)"><b>7</b><span>nouvelles en 2027</span></div>
+  <div style="--c:var(--mut)"><b>27</b><span>écoles en 2027</span></div>
+ </div>
+</header>
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding-top:0}
+.fig{position:relative;min-height:560px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.com{fill:var(--com);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
+.com.on{fill:var(--hit)}
+.pt{stroke:var(--edge);stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:pointer;transition:r .15s}
+.pt.sel{stroke:var(--ink);stroke-width:3}
+.leg{position:absolute;left:12px;bottom:12px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.leg div{display:flex;gap:8px;align-items:center}.leg i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.zm{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zm button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter;cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:9px;font-size:13px;line-height:1.4;max-width:260px;opacity:0;transition:opacity .12s}
+.tip b{display:block;font-size:14px}
+.lst{max-height:640px;overflow:auto;border-left:1px solid var(--line);padding-left:18px}
+.lst h2{font-size:18px;margin:14px 0 6px;display:flex;gap:8px;align-items:center}.lst h2 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.lst ul{list-style:none;margin:0;padding:0}
+.lst button{all:unset;display:block;width:100%;padding:6px 6px;border-radius:8px;cursor:pointer;font-size:14px}
+.lst button:hover,.lst button.sel{background:var(--com)}
+.lst small{color:var(--mut);display:block;font-size:13px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.lst{border:0;padding:0;max-height:none}.fig{min-height:440px}}
+</style>
+<section class="band main">
+ <div class="fig" id="fig"><svg id="map" role="img" aria-label="Carte des communes de l'Aveyron avec les écoles inscrites au GDVB"></svg>
+  <div class="zm"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zr" aria-label="Vue d'ensemble" style="font-size:14px">⤢</button></div>
+  <div class="leg" id="leg"></div><div class="tip" id="tip"></div>
+  <p id="load" style="position:absolute;inset:auto 0 50% 0;text-align:center;color:var(--mut)">Chargement des communes…</p></div>
+ <aside class="lst" id="lst" aria-label="Liste des écoles"></aside>
+</section>
+<style>.notes{color:var(--mut);font-size:14px;max-width:80ch;padding-top:0}.notes li{margin:.3em 0}</style>
+<section class="band notes"><h2 style="font-size:18px;color:var(--ink)">Sources et points à vérifier</h2><ul>
+<li>Écoles inscrites : site gdvb.fr, « Le GDVB en chiffres », éditions 2026 et 2027 (relevé du 10/12/2026). Positions et codes UAI : votre carte uMap « GDVB écoles Avey 2026 », couches écoles publiques et privées. Fond : couche « communes » de la même carte, simplifiée.</li>
+<li>2027 : une école est déclarée sous le nom « Monteils » sur la commune du Bas Ségala ; elle est placée sur l'école publique de Monteils, inscrite en 2026. À confirmer (il peut aussi s'agir de La Bastide-l'Évêque).</li>
+<li>2026 : le site liste 60 inscriptions mais l'école Saint-Michel de Belmont-sur-Rance y apparaît deux fois : 59 écoles distinctes.</li>
+<li>Écarts avec votre couche « GDVB 2026 » : Laissac (école Charles de Gaulle) et Sainte-Croix (Célestin Rossignol) figurent sur le site mais pas sur votre carte ; l'école publique Michel Molhérat de Laguiole figure sur votre carte, alors que le site n'indique que l'école privée Saint-Matthieu.</li>
+</ul></section>
+<script>
+{
+const P=[{"u":"0120133E","n":"École des Villages d'Olt","c":"Ambeyrac","s":"Public","x":1.94491,"y":44.50948,"a":1,"b":0,"i":"12007"},{"u":"0120134F","n":"École publique d'Anglars-Saint-Félix","c":"Anglars-Saint-Félix","s":"Public","x":2.21868,"y":44.42309,"a":1,"b":1,"i":"12008"},{"u":"0120155D","n":"École Roger Noyer","c":"Auzits","s":"Public","x":2.32604,"y":44.50482,"a":1,"b":0,"i":"12016"},{"u":"0120161K","n":"École publique François Pons","c":"Druelle Balsac","s":"Public","x":2.45048,"y":44.40282,"a":1,"b":0,"i":"12090"},{"u":"0121184X","n":"École de Carcenac-Peyralès","c":"Baraqueville","s":"Public","x":2.42294,"y":44.26455,"a":1,"b":1,"i":"12056"},{"u":"0121020U","n":"Notre-Dame La Salle Baraqueville","c":"Baraqueville","s":"Privé","x":2.43245,"y":44.27494,"a":1,"b":0,"i":"12056"},{"u":"0120172X","n":"École publique du Rance","c":"Belmont-sur-Rance","s":"Public","x":2.75177,"y":43.81872,"a":1,"b":1,"i":"12025"},{"u":"0121004B","n":"École Saint-Michel","c":"Belmont-sur-Rance","s":"Privé","x":2.75485,"y":43.8172,"a":1,"b":1,"i":"12025"},{"u":"0120189R","n":"École Noëlle et Yves Duteil","c":"Boussac","s":"Public","x":2.36614,"y":44.27845,"a":1,"b":0,"i":"12032"},{"u":"0120221A","n":"École publique de Camarès","c":"Camarès","s":"Public","x":2.87828,"y":43.82147,"a":1,"b":0,"i":"12044"},{"u":"0121013L","n":"École Saint-Michel de Camarès","c":"Camarès","s":"Privé","x":2.87844,"y":43.82465,"a":1,"b":0,"i":"12044"},{"u":"0121403K","n":"École Pierre Riols","c":"Capdenac-Gare","s":"Public","x":2.08034,"y":44.57368,"a":1,"b":0,"i":"12052"},{"u":"0120248E","n":"École Lardeyrolles-Castanet","c":"Castanet","s":"Public","x":2.33518,"y":44.29657,"a":1,"b":0,"i":"12059"},{"u":"0120358Z","n":"École de Cruéjouls","c":"Palmas d'Aveyron (Cruéjouls)","s":"Public","x":2.8549,"y":44.4449,"a":1,"b":1,"i":"12177"},{"u":"0121241J","n":"École Jean Macé","c":"Decazeville","s":"Public","x":2.25061,"y":44.56137,"a":1,"b":0,"i":"12089"},{"u":"0120303P","n":"École élémentaire La Bessenoits","c":"Firmi","s":"Public","x":2.3063,"y":44.56635,"a":1,"b":0,"i":"12100"},{"u":"0120316D","n":"École Léo d'Orfer","c":"Gabriac","s":"Public","x":2.79177,"y":44.45339,"a":1,"b":1,"i":"12106"},{"u":"0121217H","n":"École publique de Huparlac","c":"Huparlac","s":"Public","x":2.76141,"y":44.71247,"a":1,"b":0,"i":"12116"},{"u":"0120357Y","n":"École de La Cresse","c":"La Cresse","s":"Public","x":3.12938,"y":44.1776,"a":1,"b":1,"i":"12086"},{"u":"0120420S","n":"École publique de Lioujas","c":"La Loubière (Lioujas)","s":"Public","x":2.63768,"y":44.40676,"a":1,"b":1,"i":"12131"},{"u":"0121227U","n":"École Saint-Matthieu","c":"Laguiole","s":"Privé","x":2.84649,"y":44.68348,"a":1,"b":0,"i":"12119"},{"u":"0121142B","n":"École Charles de Gaulle","c":"Laissac-Sévérac l'Église","s":"Public","x":2.82219,"y":44.38096,"a":1,"b":0,"i":"12120"},{"u":"0121357K","n":"École publique de La Bastide-l'Évêque","c":"Le Bas Ségala","s":"Public","x":2.13385,"y":44.34073,"a":1,"b":0,"i":"12021"},{"u":"0121195J","n":"École Albert Sadoul","c":"Le Nayrac","s":"Public","x":2.66393,"y":44.61255,"a":1,"b":0,"i":"12172"},{"u":"0120417N","n":"École Prosper Alfaric","c":"Livinhac-le-Haut","s":"Public","x":2.2355,"y":44.59172,"a":1,"b":0,"i":"12130"},{"u":"0120432E","n":"École l'Avenir","c":"Maleville","s":"Public","x":2.10191,"y":44.39887,"a":1,"b":1,"i":"12136"},{"u":"0120436J","n":"École Lavernhe de Manhac","c":"Manhac","s":"Public","x":2.49513,"y":44.28069,"a":1,"b":0,"i":"12137"},{"u":"0120440N","n":"École de Martiel","c":"Martiel","s":"Public","x":1.92326,"y":44.37677,"a":1,"b":0,"i":"12140"},{"u":"0120448X","n":"École Albert Séguier","c":"Millau","s":"Public","x":3.07425,"y":44.10686,"a":1,"b":0,"i":"12145"},{"u":"0120478E","n":"École publique de Monteils","c":"Monteils","s":"Public","x":1.99818,"y":44.26546,"a":1,"b":1,"i":"12150"},{"u":"0120482J","n":"École Les Hirondelles","c":"Montjaux","s":"Public","x":2.90231,"y":44.10195,"a":1,"b":0,"i":"12153"},{"u":"0120494X","n":"École publique de la Vitarelle","c":"Montpeyroux","s":"Public","x":2.80612,"y":44.61146,"a":1,"b":1,"i":"12156"},{"u":"0121144D","n":"École publique de Gages","c":"Montrozier (Gages)","s":"Public","x":2.70418,"y":44.39804,"a":1,"b":0,"i":"12157"},{"u":"0120497A","n":"École de Gaurels","c":"Montsalès","s":"Public","x":1.99335,"y":44.48583,"a":1,"b":1,"i":"12158"},{"u":"0121168E","n":"École de Moyrazès","c":"Moyrazès","s":"Public","x":2.43738,"y":44.34517,"a":1,"b":0,"i":"12162"},{"u":"0120508M","n":"École de Mur-de-Barrez","c":"Mur-de-Barrez","s":"Public","x":2.66394,"y":44.84343,"a":1,"b":1,"i":"12164"},{"u":"0120907W","n":"École publique de Pont-de-Salars","c":"Pont-de-Salars","s":"Public","x":2.72692,"y":44.28109,"a":1,"b":0,"i":"12185"},{"u":"0120568C","n":"École publique de Rebourguil","c":"Rebourguil","s":"Public","x":2.77453,"y":43.88705,"a":1,"b":1,"i":"12195"},{"u":"0121200P","n":"École publique La Lande","c":"Réquista","s":"Public","x":2.53405,"y":44.03617,"a":1,"b":0,"i":"12197"},{"u":"0120590B","n":"École la Marmotseraie","c":"Rodelle (Bezonnes)","s":"Public","x":2.62692,"y":44.4581,"a":1,"b":1,"i":"12201"},{"u":"0121370Z","n":"École Saint-Paul","c":"Rodez","s":"Privé","x":2.56693,"y":44.35088,"a":1,"b":0,"i":"12202"},{"u":"0120595G","n":"École Cambon","c":"Rodez","s":"Public","x":2.57678,"y":44.35128,"a":1,"b":0,"i":"12202"},{"u":"0121325A","n":"École François Mitterrand","c":"Rodez","s":"Public","x":2.55761,"y":44.35972,"a":1,"b":0,"i":"12202"},{"u":"0121250U","n":"École Flaugergues","c":"Rodez","s":"Public","x":2.57536,"y":44.35443,"a":1,"b":0,"i":"12202"},{"u":"0120661D","n":"École Maurice Boyau","c":"Saint-Félix-de-Sorgues","s":"Public","x":2.98499,"y":43.88388,"a":1,"b":1,"i":"12222"},{"u":"0120684D","n":"École de Saint-Jean-Delnous","c":"Saint-Jean-Delnous","s":"Public","x":2.49255,"y":44.04386,"a":1,"b":0,"i":"12230"},{"u":"0121099E","n":"École Sainte-Marie","c":"Saint-Sernin-sur-Rance","s":"Privé","x":2.60186,"y":43.88275,"a":1,"b":0,"i":"12248"},{"u":"0120650S","n":"École Célestin Rossignol","c":"Sainte-Croix","s":"Public","x":1.96787,"y":44.42669,"a":1,"b":0,"i":"12217"},{"u":"0120702Y","n":"École Charles Cayla","c":"Sainte-Radegonde","s":"Public","x":2.62618,"y":44.33865,"a":1,"b":0,"i":"12241"},{"u":"0120724X","n":"École publique de Salles-Courbatiès","c":"Salles-Courbatiès","s":"Public","x":2.07658,"y":44.47186,"a":1,"b":1,"i":"12252"},{"u":"0120726Z","n":"École Eugène Viala","c":"Salles-Curan","s":"Public","x":2.7888,"y":44.18199,"a":1,"b":0,"i":"12253"},{"u":"0121207X","n":"École primaire de Savignac","c":"Savignac","s":"Public","x":1.96518,"y":44.35902,"a":1,"b":0,"i":"12263"},{"u":"0120782K","n":"École de Sévérac-l'Église","c":"Laissac-Sévérac l'Église (Sévérac-l'Église)","s":"Public","x":2.8464,"y":44.36236,"a":1,"b":0,"i":"12120"},{"u":"0120811S","n":"École Jean de La Fontaine","c":"Vabres-l'Abbaye","s":"Public","x":2.8396,"y":43.94467,"a":1,"b":0,"i":"12286"},{"u":"0121173K","n":"École du Lac Panatois","c":"Villefranche-de-Panat","s":"Public","x":2.7048,"y":44.0838,"a":1,"b":0,"i":"12299"},{"u":"0120850J","n":"École élémentaire Robert Fabre","c":"Villefranche-de-Rouergue","s":"Public","x":2.03377,"y":44.35739,"a":1,"b":1,"i":"12300"},{"u":"0121148H","n":"École de la Chartreuse","c":"Villefranche-de-Rouergue","s":"Public","x":2.03491,"y":44.34438,"a":1,"b":0,"i":"12300"},{"u":"0120844C","n":"École élémentaire Pendariès","c":"Villefranche-de-Rouergue","s":"Public","x":2.03991,"y":44.35194,"a":1,"b":1,"i":"12300"},{"u":"0121353F","n":"École publique La Bastide","c":"Villeneuve","s":"Public","x":2.02969,"y":44.43678,"a":1,"b":1,"i":"12301"},{"u":"0120190S","n":"École Arsène Ratier","c":"Bozouls","s":"Public","x":2.72369,"y":44.47021,"a":0,"b":1,"i":"12033"},{"u":"0120268B","n":"École primaire publique du Causse","c":"La Capelle-Balaguier","s":"Public","x":1.93532,"y":44.43715,"a":0,"b":1,"i":"12053"},{"u":"0120405A","n":"École publique de La Claparède","c":"Laval-Roquecezière","s":"Public","x":2.64867,"y":43.80792,"a":0,"b":1,"i":"12125"},{"u":"0121145E","n":"École primaire de Saint-André-de-Najac","c":"Saint-André-de-Najac","s":"Public","x":2.0394,"y":44.19181,"a":0,"b":1,"i":"12210"},{"u":"0121204U","n":"École Quatrefages Marion Marra","c":"Saint-Jean-du-Bruel","s":"Public","x":3.35986,"y":44.02269,"a":0,"b":1,"i":"12231"},{"u":"0120744U","n":"École publique de Sanvensa","c":"Sanvensa","s":"Public","x":2.04587,"y":44.29222,"a":0,"b":1,"i":"12259"},{"u":"0120812T","n":"École primaire publique de Vailhourles","c":"Vailhourles","s":"Public","x":1.90726,"y":44.30484,"a":0,"b":1,"i":"12287"}];
+const C={both:'var(--both)',new:'var(--new)',old:'var(--old)'};
+const cat=p=>p.a&&p.b?'both':p.b?'new':'old';
+const LAB={both:'Inscrite en 2026 et en 2027',new:'Nouvelle en 2027',old:'Inscrite en 2026, pas encore en 2027'};
+const K=Math.cos(44.3*Math.PI/180);
+const px=x=>x*K*1000, py=y=>-y*1000;
+const svg=document.getElementById('map'),tip=document.getElementById('tip'),fig=document.getElementById('fig');
+let mode='all',sel=null,coms=[];
+let vb;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vis=p=>mode==='all'||(mode==='26'?p.a:p.b);
+function fit(){const xs=[],ys=[];coms.forEach(c=>c.r.forEach(r=>{for(let i=0;i<r.length;i+=2){xs.push(px(r[i]));ys.push(py(r[i+1]))}}));if(!xs.length)P.forEach(p=>{xs.push(px(p.x));ys.push(py(p.y))});
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=10;vb=[x0-m,y0-m,x1-x0+2*m,y1-y0+2*m];apply()}
+function apply(){svg.setAttribute('viewBox',vb.join(' '));const k=vb[2]/fig.clientWidth;svg.querySelectorAll('.pt').forEach(c=>c.setAttribute('r',(c.classList.contains('sel')?9:6)*k))}
+function draw(){
+ const onC=new Set(P.filter(vis).map(p=>p.i));
+ let h='<g>'+coms.map(c=>`<path class="com${onC.has(c.i)?' on':''}" d="${c.r.map(r=>{let s='M';for(let i=0;i<r.length;i+=2)s+=(i?'L':'')+px(r[i]).toFixed(1)+' '+py(r[i+1]).toFixed(1);return s+'Z'}).join('')}"><title>${esc(c.n)}</title></path>`).join('')+'</g><g>';
+ const order=['old','both','new'];
+ P.filter(vis).sort((a,b)=>order.indexOf(cat(a))-order.indexOf(cat(b))).forEach(p=>{h+=`<circle class="pt${sel===p.u?' sel':''}" data-u="${esc(p.u)}" cx="${px(p.x).toFixed(1)}" cy="${py(p.y).toFixed(1)}" r="6" fill="${C[cat(p)]}"></circle>`});
+ svg.innerHTML=h+'</g>';apply();
+ const cats=mode==='26'?['both','old']:mode==='27'?['both','new']:['both','new','old'];
+ document.getElementById('leg').innerHTML=cats.map(k=>`<div><i style="--c:${C[k]}"></i>${LAB[k]} (${P.filter(p=>vis(p)&&cat(p)===k).length})</div>`).join('');
+ document.getElementById('lst').innerHTML=cats.map(k=>{const L=P.filter(p=>vis(p)&&cat(p)===k).sort((a,b)=>a.c.localeCompare(b.c,'fr'));return `<h2><i style="--c:${C[k]}"></i>${LAB[k]} · ${L.length}</h2><ul>`+L.map(p=>`<li><button data-u="${esc(p.u)}" class="${sel===p.u?'sel':''}">${esc(p.c)}<small>${esc(p.n)} · ${esc(p.s)}</small></button></li>`).join('')+'</ul>'}).join('');
+ ['26','27','all'].forEach(m=>document.getElementById(m==='all'?'bAll':'b'+m).setAttribute('aria-pressed',mode===m));
+}
+function show(p,ev){const r=fig.getBoundingClientRect();let x,y;if(ev){x=ev.clientX-r.left;y=ev.clientY-r.top}else{const c=svg.querySelector(`.pt[data-u="${p.u}"]`);if(!c)return;const b=c.getBoundingClientRect();x=b.left+b.width/2-r.left;y=b.top-r.top}
+ tip.innerHTML=`<b>${esc(p.n)}</b>${esc(p.c)} · ${esc(p.s)}<br>UAI ${esc(p.u)}<br>${LAB[cat(p)]}`;tip.style.left=Math.min(x+12,r.width-270)+'px';tip.style.top=Math.max(y-70,4)+'px';tip.style.opacity=1}
+svg.addEventListener('pointermove',e=>{const c=e.target.closest('.pt');if(c&&!drag)show(P.find(p=>p.u===c.dataset.u),e);else if(!sel)tip.style.opacity=0});
+svg.addEventListener('click',e=>{const c=e.target.closest('.pt');sel=c?c.dataset.u:null;draw();if(sel){show(P.find(p=>p.u===sel));document.querySelector(`.lst button[data-u="${sel}"]`)?.scrollIntoView({block:'nearest'})}else tip.style.opacity=0});
+document.getElementById('lst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.u;draw();show(P.find(p=>p.u===sel))});
+let drag=null;
+svg.addEventListener('pointerdown',e=>{if(e.target.closest('.pt'))return;drag={x:e.clientX,y:e.clientY,v:[...vb],m:false};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointerup',()=>{drag=null});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const k=vb[2]/fig.clientWidth;vb[0]=drag.v[0]-(e.clientX-drag.x)*k;vb[1]=drag.v[1]-(e.clientY-drag.y)*k;tip.style.opacity=0;apply()});
+function zoom(f,cx,cy){const nx=vb[2]*f,ny=vb[3]*f;cx??=vb[0]+vb[2]/2;cy??=vb[1]+vb[3]/2;vb=[cx-(cx-vb[0])*f,cy-(cy-vb[1])*f,nx,ny];tip.style.opacity=0;apply()}
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),s=Math.max(vb[2]/r.width,vb[3]/r.height),ox=(r.width-vb[2]/s)/2,oy=(r.height-vb[3]/s)/2;zoom(e.deltaY>0?1.2:1/1.2,vb[0]+(e.clientX-r.left-ox)*s,vb[1]+(e.clientY-r.top-oy)*s)},{passive:false});
+document.getElementById('zi').onclick=()=>zoom(1/1.4);document.getElementById('zo').onclick=()=>zoom(1.4);document.getElementById('zr').onclick=()=>fit();
+const setM=m=>{mode=m;sel=null;tip.style.opacity=0;draw();try{localStorage.setItem('gdvbMode',m)}catch(e){}};
+document.getElementById('b26').onclick=()=>setM('26');document.getElementById('b27').onclick=()=>setM('27');document.getElementById('bAll').onclick=()=>setM('all');
+try{mode=localStorage.getItem('gdvbMode')||'all'}catch(e){}
+const ro=new ResizeObserver(()=>vb&&apply());ro.observe(fig);
+fit();draw();
+fetch('communes.json').then(r=>r.json()).then(d=>{coms=d.map(c=>({i:c[0],n:c[1],r:c[2]}));document.getElementById('load').remove();fit();draw()}).catch(()=>{document.getElementById('load').textContent='Fond des communes indisponible : seules les écoles sont affichées.'});
+}
+</script></body></html>
